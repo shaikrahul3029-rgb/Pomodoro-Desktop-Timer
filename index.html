@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; media-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#111127">
+  <title>Focus Tracker</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../assets/focus-mark.png" alt="Focus Tracker" draggable="false">
+      </div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-view="timer" aria-label="Timer" aria-pressed="true" title="Timer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6M12 5V2"></path></svg>
+        </button>
+        <button class="nav-item" type="button" data-view="statistics" aria-label="Statistics" aria-pressed="false" title="Statistics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"></path></svg>
+        </button>
+        <button class="nav-item" type="button" data-view="history" aria-label="History" aria-pressed="false" title="History">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+        </button>
+        <button class="nav-item" type="button" data-view="settings" aria-label="Settings" aria-pressed="false" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"></path></svg>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-area">
+      <header class="titlebar">
+        <div class="breadcrumbs"><span>FOCUS TRACKER</span><span class="breadcrumb-divider">/</span><strong id="view-title">Timer</strong></div>
+        <div class="titlebar-actions">
+          <div class="top-status"><span class="status-dot" id="status-dot"></span><span id="top-status-text">Ready</span></div>
+          <button class="micro-button" type="button" data-action="micro" title="Switch to Micro Mode"><span aria-hidden="true">━</span> Micro Mode</button>
+          <span class="titlebar-divider"></span>
+          <button class="window-button" type="button" data-action="minimize" title="Minimize" aria-label="Minimize window">—</button>
+          <button class="window-button close-button" type="button" data-action="close" title="Close window" aria-label="Close window">×</button>
+        </div>
+      </header>
+
+      <div class="workspace-scroll">
+        <p class="recovery-notice" id="recovery-notice" role="status" hidden>Some saved data could not be read. A backup is available in the Focus Tracker data folder.</p>
+        <section class="view-panel timer-view" id="view-timer" aria-labelledby="timer-heading">
+          <div class="view-heading">
+            <h1 class="visually-hidden" id="timer-heading">Timer</h1>
+            <div class="mode-tabs" role="group" aria-label="Session mode">
+              <button class="mode-tab active" type="button" data-mode="focus" aria-pressed="true">Focus</button>
+              <button class="mode-tab" type="button" data-mode="shortBreak" aria-pressed="false">Short Break</button>
+              <button class="mode-tab" type="button" data-mode="longBreak" aria-pressed="false">Long Break</button>
+            </div>
+          </div>
+          <div class="timer-surface">
+            <div class="timer-status"><span class="status-dot" id="timer-status-dot"></span><span id="timer-status">Ready</span></div>
+            <div class="timer-value" id="timer-value" role="timer" aria-live="off">25:00</div>
+            <div class="timer-progress">
+              <div class="progress-meta"><span id="progress-mode-label">Focus Session</span><span id="progress-percent">0%</span></div>
+              <div class="progress-track" id="pixel-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+            </div>
+            <div class="timer-controls">
+              <button class="control-secondary" type="button" data-action="reset" aria-label="Reset timer" title="Reset timer"><span aria-hidden="true">↺</span></button>
+              <button class="control-primary" type="button" data-action="toggle-timer"><span class="play-symbol" id="play-symbol" aria-hidden="true">▶</span><span id="toggle-label">Start Focus</span></button>
+              <button class="control-stop" type="button" data-action="stop" aria-label="Stop timer" title="Stop timer"><span aria-hidden="true">■</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="view-panel statistics-view" id="view-statistics" aria-labelledby="statistics-heading" hidden>
+          <div class="data-page-heading">
+            <div class="page-heading">
+              <p class="eyebrow">YOUR ACTIVITY</p>
+              <h1 id="statistics-heading">Statistics</h1>
+              <p class="page-description">A clear view of your focus, day by day.</p>
+            </div>
+            <div class="page-actions">
+              <button class="quiet-action" type="button" data-action="export-statistics">Export CSV</button>
+            </div>
+          </div>
+          <div class="stat-cards">
+            <article class="stat-card"><span class="stat-label">Completed today</span><strong id="stat-completed">0</strong><span class="stat-caption">focus sessions</span></article>
+            <article class="stat-card"><span class="stat-label">Focus today</span><strong id="stat-today-time">0m</strong><span class="stat-caption">focused today</span></article>
+            <article class="stat-card"><span class="stat-label">Total focus time</span><strong id="stat-total-time">0m</strong><span class="stat-caption">all time</span></article>
+            <article class="stat-card"><span class="stat-label">Streak</span><strong id="stat-streak">0</strong><span class="stat-caption">active days</span></article>
+          </div>
+          <section class="weekly-panel" aria-labelledby="weekly-heading">
+            <div class="weekly-heading"><div><h2 id="weekly-heading">Weekly Overview</h2><p>Focus time this week</p></div><span class="weekly-total" id="weekly-total">0m</span></div>
+            <div class="weekly-chart" id="weekly-chart" role="list" aria-label="Focus time by day this week"></div>
+          </section>
+          <p class="statistics-note">Completed focus sessions are saved on this device.</p>
+        </section>
+
+        <section class="view-panel history-view" id="view-history" aria-labelledby="history-heading" hidden>
+          <div class="data-page-heading">
+            <div class="page-heading">
+              <p class="eyebrow">YOUR COMPLETED SESSIONS</p>
+              <h1 id="history-heading" tabindex="-1">History</h1>
+              <p class="page-description">A local record of your finished focus and break sessions.</p>
+            </div>
+            <div class="page-actions">
+              <button class="quiet-action" type="button" data-action="export-history">Export CSV</button>
+              <button class="quiet-action destructive-action" type="button" data-action="clear-history" hidden>Clear History</button>
+            </div>
+          </div>
+          <div class="history-list" id="history-list"></div>
+          <nav class="history-pagination" id="history-pagination" aria-label="History pages" hidden>
+            <button class="quiet-action" type="button" data-action="history-newer">Newer</button>
+            <span id="history-page" role="status"></span>
+            <button class="quiet-action" type="button" data-action="history-older">Older</button>
+          </nav>
+          <p class="history-note">History is stored on this device and begins with sessions completed after this feature was added.</p>
+        </section>
+
+        <section class="view-panel settings-view" id="view-settings" aria-labelledby="settings-heading" hidden>
+          <div class="page-heading">
+            <p class="eyebrow">MAKE IT YOURS</p>
+            <h1 id="settings-heading">Timer Preferences</h1>
+            <p class="page-description">Customize target durations for each mode.</p>
+          </div>
+          <form id="preferences-form">
+            <div class="settings-section-title"><h2>Session lengths</h2><span>MINUTES</span></div>
+            <div class="duration-fields">
+              <label class="duration-field"><span><strong>Focus duration</strong><small>Standard length for work sessions</small></span><input type="number" min="1" max="120" step="1" name="focusMinutes" inputmode="numeric" required><span class="unit">min</span></label>
+              <label class="duration-field"><span><strong>Short break</strong><small>Quick rest interval</small></span><input type="number" min="1" max="120" step="1" name="shortBreakMinutes" inputmode="numeric" required><span class="unit">min</span></label>
+              <label class="duration-field"><span><strong>Long break</strong><small>Extended rest after focus sessions</small></span><input type="number" min="1" max="120" step="1" name="longBreakMinutes" inputmode="numeric" required><span class="unit">min</span></label>
+              <label class="duration-field cycle-duration-field"><span><strong>Focus sessions before long break</strong><small>Choose how often to take a longer rest</small></span><input type="number" min="2" max="8" step="1" name="sessionsUntilLongBreak" inputmode="numeric" required><span class="unit">sessions</span></label>
+            </div>
+
+            <div class="settings-section-title behavior-heading"><h2>Behavior</h2></div>
+            <label class="setting-toggle"><span><strong>Notifications</strong><small>Show a notification when a session ends</small></span><input type="checkbox" name="notifications"><i class="toggle-track"></i></label>
+            <label class="setting-toggle"><span><strong>Always on top</strong><small>Keep the app above other windows</small></span><input type="checkbox" name="alwaysOnTop"><i class="toggle-track"></i></label>
+            <label class="setting-toggle"><span><strong>Sound alert</strong><small>Play a sound when a session ends</small></span><input type="checkbox" name="soundAlerts"><i class="toggle-track"></i></label>
+            <div class="sound-picker-row"><div><strong>Completion sound</strong><span id="sound-file-label">Built-in MP3</span></div><div class="sound-actions"><button class="secondary-button" id="preview-sound" type="button" data-action="preview-sound">Preview</button><button class="secondary-button" type="button" data-action="choose-sound">Choose file</button><button class="secondary-button" type="button" data-action="reset-sound">Use default</button></div></div>
+            <label class="setting-toggle" id="launch-setting"><span><strong>Start with Windows</strong><small>Available in the installed app.</small></span><input type="checkbox" name="launchAtLogin"><i class="toggle-track"></i></label>
+            <button class="save-button" type="submit" data-action="save-settings">Apply &amp; Save Settings</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <section class="micro-hud" aria-label="Mini timer">
+    <button class="micro-expand" type="button" data-action="expand" title="Return to dashboard" aria-label="Return to dashboard">⤢</button>
+    <img class="micro-mark" src="../assets/focus-mark.png" alt="" draggable="false">
+    <span class="micro-mode" id="micro-mode">FOCUS</span>
+    <strong class="micro-time" id="micro-time">25:00</strong>
+    <div class="micro-progress" aria-hidden="true"><span id="micro-progress-fill"></span></div>
+    <button class="micro-toggle" type="button" data-action="toggle-timer" title="Start or pause timer" aria-label="Start or pause timer"><span id="micro-play-symbol">▶</span></button>
+    <button class="micro-mode-switch" type="button" data-action="cycle-mode" title="Change session mode" aria-label="Change session mode">↻</button>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
